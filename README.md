@@ -1,68 +1,88 @@
 # chrome-devtools
 
-웹페이지에 JS 하나 심어두면 Chrome DevTools로 원격 디버깅할 수 있게 만든 도구.
+English | [한국어](./README.ko.md) | [中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-[devtools-frontend](https://github.com/ChromeDevTools/devtools-frontend)를 띄워두고, [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)을 JS로 구현해서 붙였다.
-디버깅할 페이지와 DevTools가 각각 Node 서버에 WebSocket으로 붙고, 서버는 둘 사이 메시지를 그대로 넘겨준다.
+Remote-debug any web page with Chrome DevTools by adding a single script to it.
+
+It serves [devtools-frontend](https://github.com/ChromeDevTools/devtools-frontend) and implements the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) in JavaScript.
+The page being debugged and DevTools each connect to a Node server over WebSocket, and the server just relays messages between them.
 
 ![](./images/cdp.png)
 
-## 되는 것
+## Features
 
-- Elements: 태그 보기, 속성 수정, 스타일 보기, 노드 하이라이트
-- Console: JS 실행, 에러 스택
-- Sources: 소스 보기
-- Network: XHR/Fetch, JS/CSS/HTML, 이미지 요청
+- Elements: view tags, edit attributes, view styles, highlight nodes
+- Console: run JS, error stacks
+- Sources: view source
+- Network: XHR/Fetch, JS/CSS/HTML, image requests
 - Application: Local Storage, Session Storage, Cookies
-- 화면 미리보기
+- Screen preview
 
-## 로컬 실행
+## Install the SDK from npm
+
+The SDK that goes into the debugged page is also on npm: [@evan-lab/devtools-sdk](https://www.npmjs.com/package/@evan-lab/devtools-sdk)
+
+```sh
+npm install @evan-lab/devtools-sdk
+```
+
+```js
+import { Devtools } from '@evan-lab/devtools-sdk';
+
+new Devtools({
+  host: 'http://localhost:8080', // debug server
+});
+```
+
+If you'd rather build it yourself, use `sdk.js` from the Deploy section below.
+
+## Run locally
 
 ```sh
 npm install
 
-# 터미널 1
+# terminal 1
 npm run serve
 
-# 터미널 2
+# terminal 2
 npm run client
 ```
 
-- 테스트 페이지: http://localhost:8080/remote/debug/example/index.html
-- 디버깅 화면: http://localhost:8899/page/index.html
+- Test page: http://localhost:8080/remote/debug/example/index.html
+- Debug panel: http://localhost:8899/page/index.html
 
-## 배포
+## Deploy
 
-`.env`에 포트랑 도메인 넣고
+Set the port and domain in `.env`
 
 ```sh
 DEBUG_PORT=8080
 DEBUG_HOST='http://localhost:8080'
 ```
 
-빌드 후 서버 실행.
+Build and start the server.
 
 ```sh
 npm run build
 npm run start
 ```
 
-`dist` 구조
+`dist` layout
 
 ```
-├── page    # 디버깅 화면
+├── page    # debug panel
 │   ├── index.css
 │   ├── index.html
 │   ├── index.js
-├── sdk.js  # 디버깅할 페이지에 넣는 스크립트
+├── sdk.js  # script to load in the page being debugged
 ```
 
-디버깅할 페이지에 `sdk.js`를 넣고 `{DEBUG_HOST}/remote/debug/index.html`로 들어가면 연결된 페이지 목록이 보인다.
+Load `sdk.js` (or the npm SDK) in the page you want to debug, then open `{DEBUG_HOST}/remote/debug/index.html` to see connected pages.
 
-## 참고
+## Notes
 
-- 다른 도메인의 CSS는 브라우저가 CSSRules를 못 읽게 막는다. `<link>`에 `crossorigin="anonymous"` 붙여야 스타일이 보인다.
-- JS 에러 상세도 마찬가지로 `<script>`에 `crossorigin="anonymous"` 필요.
+- Browsers block reading CSSRules from other origins. Add `crossorigin="anonymous"` to `<link>` tags so their styles show up.
+- Same for detailed JS errors: add `crossorigin="anonymous"` to `<script>` tags.
 
 ## License
 
